@@ -1151,8 +1151,10 @@ def train(cfg: RunConfig, plan: RewardPlan) -> int:
         max_grad_norm=cfg.max_grad_norm,
         num_train_epochs=cfg.epochs,
         max_steps=cfg.max_steps,
+        # Mismo criterio que SFT_GenAI.ipynb y DPO_GenAI.ipynb: BF16 si la GPU lo soporta
+        # (la H100 sí), y si no, FP16. En la H100 queda bf16=True, fp16=False.
         bf16=use_bf16,
-        fp16=False,
+        fp16=has_cuda and not use_bf16,
         use_cpu=not has_cuda,
         gradient_checkpointing=cfg.gradient_checkpointing,
         gradient_checkpointing_kwargs={"use_reentrant": False} if cfg.gradient_checkpointing else None,

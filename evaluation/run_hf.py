@@ -86,6 +86,7 @@ class HFPolicy:
             torch.bfloat16 if use_bf16
             else (torch.float16 if torch.cuda.is_available() else torch.float32)
         )
+        print(f"Base {base_model} · dtype {dtype}")
         model = AutoModelForCausalLM.from_pretrained(
             base_model,
             dtype=dtype,
