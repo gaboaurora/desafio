@@ -1,0 +1,27 @@
+Job 12250 · nodo peteroa · peteroa · 2026-12-03T22:40:22-03:00
+CUDA_VISIBLE_DEVICES=0 · grpo_binaria_sft · REWARD_VERSION=binaria · INIT_FROM=sft · RESUME=0
+0, NVIDIA H100 80GB HBM3, 81559 MiB, 81072 MiB
+torch 2.15.0+cu132 | transformers 5.24.1 | peft 0.22.0 | trl 1.19.0 | cuda True
+Entrenamiento GRPO · grpo_binaria_sft · base Qwen/Qwen2.5-Coder-1.5B-Instruct · salida checkpoints/grpo_binaria_sft
+corrida            : grpo_binaria_sft (smoke)
+REWARD_VERSION     : binaria
+  métrica corrida  : reward_binaria  -> REWARD_FUNCTIONS['binaria'] = harness.reward.reward
+  escalar ventaja  : reward_relajada  -> REWARD_FUNCTIONS['relajada'] = harness.reward.reward_relajada
+  pesos (ventaja)  : {'binaria': 0.0, 'relajada': 1.0, 'estricta': 0.0}   (todas se calculan y se registran)
+INIT_FROM          : sft
+  SFT_ADAPTER      : checkpoints/sft_lora
+  adaptador usado  : /home/grupo2-iagenerativa/desafio/checkpoints/sft_lora/final_20261123_232018
+  referencia KL    : copia congelada del adaptador SFT inicial
+G=2  beta=0.04  lr=3e-07  T=0.8  max_len=512
+salida             : /home/grupo2-iagenerativa/desafio/checkpoints/grpo_binaria_sft_smoke
+[grpo] dispositivo: NVIDIA H100 80GB HBM3 · dtype torch.bfloat16 · {'torch': '2.15.0+cu132', 'transformers': '5.24.1', 'trl': '1.19.0', 'peft': '0.22.0'}
+[grpo] 4 tareas de train · 2 de eval
+[grpo] política inicial = base + adaptador SFT /home/grupo2-iagenerativa/desafio/checkpoints/sft_lora/final_20261123_232018
+[grpo] referencia KL = copia congelada del adaptador SFT inicial (adaptador 'ref')
+trainable params: 18,464,768 || all params: 1,580,643,840 || trainable%: 1.1682
+[grpo] step 1 metric=reward_binaria train=1.0000 binaria=1.0000 relajada=1.0000 estricta=1.0000 kl=0.00000
+{'loss': '0', 'grad_norm': '0', 'learning_rate': '0', 'num_tokens': '4764', 'completions/mean_length': '38', 'completions/min_length': '38', 'completions/max_length': '38', 'completions/clipped_ratio': '0', 'completions/mean_terminated_length': '38', 'completions/min_terminated_length': '38', 'completions/max_terminated_length': '38', 'rewards/reward_binaria/mean': '1', 'rewards/reward_binaria/std': '0', 'rewards/reward_relajada/mean': '1', 'rewards/reward_relajada/std': '0', 'rewards/reward_estricta/mean': '1', 'rewards/reward_estricta/std': '0', 'reward': '1', 'reward_std': '0', 'frac_reward_zero_std': '1', 'kl': '0', 'entropy': '0.01128', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '6.525', 'epoch': '0.25'}
+[grpo] step 1 metric=reward_binaria eval=1.0000 eval_binaria=1.0000 eval_relajada=1.0000 eval_estricta=1.0000
+{'eval_loss': '0', 'eval_runtime': '17.31', 'eval_samples_per_second': '0.116', 'eval_steps_per_second': '0.058', 'eval_num_tokens': '4764', 'eval_completions/mean_length': '129.2', 'eval_completions/min_length': '81', 'eval_completions/max_length': '187', 'eval_completions/clipped_ratio': '0', 'eval_completions/mean_terminated_length': '129.2', 'eval_completions/min_terminated_length': '81', 'eval_completions/max_terminated_length': '187', 'eval_rewards/reward_binaria/mean': '1', 'eval_rewards/reward_binaria/std': '0', 'eval_rewards/reward_relajada/mean': '1', 'eval_rewards/reward_relajada/std': '0', 'eval_rewards/reward_estricta/mean': '1', 'eval_rewards/reward_estricta/std': '0', 'eval_reward': '1', 'eval_reward_std': '0', 'eval_frac_reward_zero_std': '1', 'eval_kl': '0', 'eval_entropy': '0.02173', 'eval_clip_ratio/low_mean': '0', 'eval_clip_ratio/high_mean': '0', 'eval_clip_ratio/region_mean': '0', 'eval_clip_ratio/low_min': '0', 'eval_clip_ratio/high_max': '0', 'epoch': '0.25'}
+{'train_runtime': '25.28', 'train_samples_per_second': '0.079', 'train_steps_per_second': '0.04', 'train_loss': '0', 'epoch': '0.25'}
+[grpo] guardado en /home/grupo2-iagenerativa/desafio/checkpoints/grpo_binaria_sft_smoke/final_20261203_224105

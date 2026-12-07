@@ -1,0 +1,22 @@
+Job 12504 · nodo peteroa · peteroa · 2026-12-06T17:46:02-03:00
+CUDA_VISIBLE_DEVICES=0 · MODEL_NAME=grpo_estricta_base · SPLIT=test · K=8
+0, NVIDIA H100 80GB HBM3, 81559 MiB, 81072 MiB
+Evaluación GRPO · modelo grpo_estricta_base · base Qwen/Qwen2.5-Coder-1.5B-Instruct · adapter checkpoints/grpo_estricta_base · salida outputs/grpo_estricta_base_test
+602 tareas de test · 8 muestras por tarea · grpo_estricta_base (HF)
+Base Qwen/Qwen2.5-Coder-1.5B-Instruct · dtype torch.bfloat16
+Cargando adaptador LoRA desde /home/grupo2-iagenerativa/desafio/checkpoints/grpo_estricta_base/final_20261204_222404
+Trazas de grpo_estricta_base en /home/grupo2-iagenerativa/desafio/outputs/grpo_estricta_base_test/traces_grpo_estricta_base.jsonl
+
+grpo_estricta_base  (602 tareas × 8 muestras)
+  grupo        pass@1   pass@2   pass@4   pass@8   nunca    zona  siempre
+  easy          0.567    0.766    0.907    0.967    0.03    0.92     0.05
+  medium        0.428    0.595    0.708    0.777    0.22    0.76     0.02
+  hard          0.148    0.255    0.394    0.533    0.47    0.53     0.00
+  expert        0.077    0.138    0.224    0.326    0.67    0.33     0.00
+  all           0.358    0.506    0.629    0.716    0.28    0.70     0.02
+  heldout       0.363    0.522    0.645    0.718
+  seen          0.353    0.492    0.616    0.715
+  formato válido 0.72 · SQL emitido 0.83 · SQL ejecutable 0.45 · turnos 3.39
+  etapas: SQL ejecutable 0.63 → resultado = GT 0.37 → respuesta correcta 0.36
+
+Resumen en /home/grupo2-iagenerativa/desafio/outputs/grpo_estricta_base_test/grpo_estricta_base.json y /home/grupo2-iagenerativa/desafio/outputs/grpo_estricta_base_test/grpo_estricta_base_summary.csv

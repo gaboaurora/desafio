@@ -1,0 +1,15 @@
+model,grouping,group,pass@1,pass@2,pass@4,pass@8,n_tasks,calib_never_solved,calib_learnable,calib_always_solved,rate_sql_executable,rate_result_correct,rate_answer_correct
+grpo_estricta_sft,difficulty,easy,0.8852,0.9637,0.9949,1.0,184,0.0,0.3804,0.6196,0.9966,0.8886,0.8852
+grpo_estricta_sft,difficulty,medium,0.7424,0.8002,0.831,0.8528,197,0.1472,0.3046,0.5482,0.9055,0.7437,0.7424
+grpo_estricta_sft,difficulty,hard,0.4907,0.5653,0.6313,0.6889,135,0.3111,0.3852,0.3037,0.8028,0.5,0.4917
+grpo_estricta_sft,difficulty,expert,0.3198,0.4186,0.4945,0.5465,86,0.4535,0.4651,0.0814,0.8067,0.3314,0.3198
+grpo_estricta_sft,difficulty,all,0.6692,0.743,0.7883,0.8173,602,0.1827,0.3688,0.4485,0.8962,0.6744,0.6694
+grpo_estricta_sft,answer_type,text,0.3056,0.4094,0.5138,0.5926,54,,,,,,
+grpo_estricta_sft,answer_type,list,0.6327,0.7296,0.7819,0.8265,98,,,,,,
+grpo_estricta_sft,answer_type,number,0.7401,0.8065,0.8403,0.8575,379,,,,,,
+grpo_estricta_sft,answer_type,boolean,0.6597,0.7401,0.8107,0.8611,36,,,,,,
+grpo_estricta_sft,answer_type,table,0.575,0.6102,0.6424,0.6571,35,,,,,,
+grpo_estricta_sft,answer_type,all,0.6692,0.743,0.7883,0.8173,602,,,,,,
+grpo_estricta_sft,block,heldout,0.6018,0.6966,0.7565,0.7844,269,,,,,,
+grpo_estricta_sft,block,seen,0.7237,0.7805,0.8139,0.8438,333,,,,,,
+grpo_estricta_sft,block,all,0.6692,0.743,0.7883,0.8173,602,,,,,,

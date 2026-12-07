@@ -1,0 +1,21 @@
+Job 12503 · nodo peteroa · peteroa · 2026-12-06T17:33:02-03:00
+CUDA_VISIBLE_DEVICES=0 · MODEL_NAME=base_bf16 · SPLIT=test · K=8
+0, NVIDIA H100 80GB HBM3, 81559 MiB, 81072 MiB
+Evaluación base BF16 · modelo base_bf16 · base Qwen/Qwen2.5-Coder-1.5B-Instruct · sin adaptador · salida outputs/base_bf16_test
+602 tareas de test · 8 muestras por tarea · base_bf16 (HF)
+Base Qwen/Qwen2.5-Coder-1.5B-Instruct · dtype torch.bfloat16
+Trazas de base_bf16 en /home/grupo2-iagenerativa/desafio/outputs/base_bf16_test/traces_base_bf16.jsonl
+
+base_bf16  (602 tareas × 8 muestras)
+  grupo        pass@1   pass@2   pass@4   pass@8   nunca    zona  siempre
+  easy          0.560    0.759    0.902    0.962    0.04    0.91     0.05
+  medium        0.416    0.583    0.705    0.782    0.22    0.77     0.01
+  hard          0.152    0.263    0.410    0.563    0.44    0.56     0.00
+  expert        0.086    0.155    0.256    0.372    0.63    0.37     0.00
+  all           0.353    0.504    0.635    0.729    0.27    0.71     0.02
+  heldout       0.356    0.517    0.645    0.718
+  seen          0.351    0.493    0.627    0.739
+  formato válido 0.70 · SQL emitido 0.81 · SQL ejecutable 0.45 · turnos 3.44
+  etapas: SQL ejecutable 0.62 → resultado = GT 0.37 → respuesta correcta 0.35
+
+Resumen en /home/grupo2-iagenerativa/desafio/outputs/base_bf16_test/base_bf16.json y /home/grupo2-iagenerativa/desafio/outputs/base_bf16_test/base_bf16_summary.csv

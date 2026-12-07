@@ -1,0 +1,21 @@
+Job 12383 · nodo peteroa · peteroa · 2026-12-04T18:27:58-03:00
+CUDA_VISIBLE_DEVICES=0 · MODEL_NAME=grpo_binaria_base · SPLIT=test · K=8
+0, NVIDIA H100 80GB HBM3, 81559 MiB, 81072 MiB
+Evaluación GRPO · modelo grpo_binaria_base · base Qwen/Qwen2.5-Coder-1.5B-Instruct · adapter checkpoints/grpo_binaria_base · salida outputs/grpo_binaria_base_test
+602 tareas de test · 8 muestras por tarea · grpo_binaria_base (HF)
+Cargando adaptador LoRA desde /home/grupo2-iagenerativa/desafio/checkpoints/grpo_binaria_base/final_20261204_163939
+Trazas de grpo_binaria_base en /home/grupo2-iagenerativa/desafio/outputs/grpo_binaria_base_test/traces_grpo_binaria_base.jsonl
+
+grpo_binaria_base  (602 tareas × 8 muestras)
+  grupo        pass@1   pass@2   pass@4   pass@8   nunca    zona  siempre
+  easy          0.570    0.766    0.906    0.967    0.03    0.90     0.07
+  medium        0.435    0.594    0.703    0.772    0.23    0.73     0.04
+  hard          0.157    0.269    0.414    0.541    0.46    0.54     0.00
+  expert        0.087    0.157    0.257    0.384    0.62    0.38     0.00
+  all           0.364    0.511    0.637    0.724    0.28    0.69     0.03
+  heldout       0.368    0.523    0.644    0.714
+  seen          0.361    0.502    0.631    0.733
+  formato válido 0.72 · SQL emitido 0.83 · SQL ejecutable 0.45 · turnos 3.38
+  etapas: SQL ejecutable 0.64 → resultado = GT 0.38 → respuesta correcta 0.36
+
+Resumen en /home/grupo2-iagenerativa/desafio/outputs/grpo_binaria_base_test/grpo_binaria_base.json y /home/grupo2-iagenerativa/desafio/outputs/grpo_binaria_base_test/grpo_binaria_base_summary.csv

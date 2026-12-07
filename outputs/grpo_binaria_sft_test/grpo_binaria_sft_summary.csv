@@ -1,0 +1,15 @@
+model,grouping,group,pass@1,pass@2,pass@4,pass@8,n_tasks,calib_never_solved,calib_learnable,calib_always_solved,rate_sql_executable,rate_result_correct,rate_answer_correct
+grpo_binaria_sft,difficulty,easy,0.8913,0.9666,0.9959,1.0,184,0.0,0.3587,0.6413,0.9973,0.8947,0.8913
+grpo_binaria_sft,difficulty,medium,0.7456,0.8047,0.8349,0.8579,197,0.1421,0.3198,0.5381,0.9099,0.7468,0.7456
+grpo_binaria_sft,difficulty,hard,0.487,0.5606,0.6273,0.6889,135,0.3111,0.3852,0.3037,0.8093,0.4935,0.488
+grpo_binaria_sft,difficulty,expert,0.314,0.4095,0.4817,0.5349,86,0.4651,0.4419,0.093,0.8096,0.327,0.3154
+grpo_binaria_sft,difficulty,all,0.6705,0.743,0.7871,0.8173,602,0.1827,0.3638,0.4535,0.8997,0.6752,0.6709
+grpo_binaria_sft,answer_type,text,0.2986,0.3968,0.4923,0.5741,54,,,,,,
+grpo_binaria_sft,answer_type,list,0.6263,0.7227,0.7761,0.8265,98,,,,,,
+grpo_binaria_sft,answer_type,number,0.746,0.8121,0.8451,0.8602,379,,,,,,
+grpo_binaria_sft,answer_type,boolean,0.6458,0.7192,0.7893,0.8611,36,,,,,,
+grpo_binaria_sft,answer_type,table,0.575,0.6102,0.6424,0.6571,35,,,,,,
+grpo_binaria_sft,answer_type,all,0.6705,0.743,0.7871,0.8173,602,,,,,,
+grpo_binaria_sft,block,heldout,0.6055,0.6962,0.7511,0.777,269,,,,,,
+grpo_binaria_sft,block,seen,0.723,0.7808,0.8162,0.8498,333,,,,,,
+grpo_binaria_sft,block,all,0.6705,0.743,0.7871,0.8173,602,,,,,,

@@ -1,0 +1,21 @@
+Job 12385 · nodo peteroa · peteroa · 2026-12-04T20:44:02-03:00
+CUDA_VISIBLE_DEVICES=0 · MODEL_NAME=grpo_relajada_base · SPLIT=test · K=8
+0, NVIDIA H100 80GB HBM3, 81559 MiB, 81072 MiB
+Evaluación GRPO · modelo grpo_relajada_base · base Qwen/Qwen2.5-Coder-1.5B-Instruct · adapter checkpoints/grpo_relajada_base · salida outputs/grpo_relajada_base_test
+602 tareas de test · 8 muestras por tarea · grpo_relajada_base (HF)
+Cargando adaptador LoRA desde /home/grupo2-iagenerativa/desafio/checkpoints/grpo_relajada_base/final_20261204_170901
+Trazas de grpo_relajada_base en /home/grupo2-iagenerativa/desafio/outputs/grpo_relajada_base_test/traces_grpo_relajada_base.jsonl
+
+grpo_relajada_base  (602 tareas × 8 muestras)
+  grupo        pass@1   pass@2   pass@4   pass@8   nunca    zona  siempre
+  easy          0.565    0.758    0.899    0.967    0.03    0.90     0.07
+  medium        0.424    0.589    0.703    0.766    0.23    0.74     0.03
+  hard          0.152    0.261    0.402    0.541    0.46    0.54     0.00
+  expert        0.076    0.138    0.232    0.337    0.66    0.34     0.00
+  all           0.356    0.503    0.628    0.716    0.28    0.69     0.03
+  heldout       0.361    0.515    0.636    0.706
+  seen          0.353    0.493    0.622    0.724
+  formato válido 0.71 · SQL emitido 0.83 · SQL ejecutable 0.44 · turnos 3.41
+  etapas: SQL ejecutable 0.63 → resultado = GT 0.37 → respuesta correcta 0.36
+
+Resumen en /home/grupo2-iagenerativa/desafio/outputs/grpo_relajada_base_test/grpo_relajada_base.json y /home/grupo2-iagenerativa/desafio/outputs/grpo_relajada_base_test/grpo_relajada_base_summary.csv
