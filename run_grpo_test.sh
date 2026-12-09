@@ -26,6 +26,10 @@
 # En Peteroa, desde la raíz del repo:
 #   MODEL_NAME=grpo_binaria_sft ADAPTER_DIR=checkpoints/grpo_binaria_sft bash run_grpo_test.sh
 #   REWARD_VERSION=relajada INIT_FROM=base bash run_grpo_test.sh     # => MODEL_NAME=grpo_relajada_base
+#   LEARNING_RATE=5e-5 REWARD_VERSION=binaria INIT_FROM=sft bash run_grpo_test.sh
+#       # => MODEL_NAME=grpo_binaria_sft_lr5e-5
+#       #    ADAPTER_DIR=checkpoints/grpo_binaria_sft_lr5e-5
+#       #    salida outputs/grpo_binaria_sft_lr5e-5_test/grpo_binaria_sft_lr5e-5.json
 #   SPLIT=eval MODEL_NAME=grpo_estricta_sft bash run_grpo_test.sh
 #   ADAPTER_DIR=checkpoints/grpo_binaria_sft/checkpoint-100 MODEL_NAME=grpo_binaria_sft_ck100 bash run_grpo_test.sh
 
@@ -83,7 +87,11 @@ fi
 
 REWARD_VERSION="${REWARD_VERSION:-binaria}"
 INIT_FROM="${INIT_FROM:-sft}"
-MODEL_NAME="${MODEL_NAME:-grpo_${REWARD_VERSION}_${INIT_FROM}}"
+_lr_suffix=""
+if [[ -n "${LEARNING_RATE:-}" ]]; then
+  _lr_suffix="$("${PY}" -c "import os; from train.train_grpo import lr_suffix; print(lr_suffix(float(os.environ['LEARNING_RATE'])), end='')")"
+fi
+MODEL_NAME="${MODEL_NAME:-grpo_${REWARD_VERSION}_${INIT_FROM}${_lr_suffix}}"
 BASE_MODEL="${BASE_MODEL:-Qwen/Qwen2.5-Coder-1.5B-Instruct}"
 ADAPTER_DIR="${ADAPTER_DIR:-checkpoints/${MODEL_NAME}}"
 SPLIT="${SPLIT:-test}"

@@ -111,6 +111,9 @@ def test_resolve_init_picks_latest_final(tmp_path):
 
 def test_run_names_and_default_output_dir(tmp_path):
     assert tg.run_name("binaria", "sft") == "grpo_binaria_sft"
+    assert tg.run_name("binaria", "sft", 3e-7) == "grpo_binaria_sft"
+    assert tg.run_name("binaria", "base", 5e-5) == "grpo_binaria_base_lr5e-5"
+    assert tg.lr_suffix(5e-5) == "_lr5e-5"
     sft = _make_sft_tree(tmp_path)
     args = tg.build_parser().parse_args(
         ["--reward-version", "estricta", "--init-from", "sft", "--sft-adapter", str(sft)]
@@ -119,6 +122,17 @@ def test_run_names_and_default_output_dir(tmp_path):
     assert cfg.name == "grpo_estricta_sft"
     assert cfg.output_dir.replace("\\", "/").endswith("checkpoints/grpo_estricta_sft")
     assert cfg.sft_adapter_resolved == str(sft / "final_20261123_200000")
+
+    ablation = tg.config_from_args(tg.build_parser().parse_args(
+        ["--init-from", "base", "--learning-rate", "5e-5"]
+    ))
+    assert ablation.learning_rate == 5e-5
+    assert ablation.name == "grpo_binaria_base_lr5e-5"
+    assert ablation.output_dir.replace("\\", "/").endswith("checkpoints/grpo_binaria_base_lr5e-5")
+    smoke = tg.config_from_args(tg.build_parser().parse_args(
+        ["--smoke", "--init-from", "sft", "--sft-adapter", str(sft), "--learning-rate", "5e-5"]
+    ))
+    assert smoke.output_dir.replace("\\", "/").endswith("checkpoints/grpo_binaria_sft_lr5e-5_smoke")
 
 
 def test_env_vars_set_defaults(monkeypatch, tmp_path):
@@ -132,6 +146,10 @@ def test_env_vars_set_defaults(monkeypatch, tmp_path):
     # El flag manda sobre la variable de entorno.
     cfg = tg.config_from_args(tg.build_parser().parse_args(["--reward-version", "estricta", "--init-from", "base"]))
     assert (cfg.reward_version, cfg.init_from, cfg.sft_adapter_resolved) == ("estricta", "base", None)
+    monkeypatch.setenv("LEARNING_RATE", "5e-5")
+    cfg = tg.config_from_args(tg.build_parser().parse_args(["--reward-version", "binaria", "--init-from", "base"]))
+    assert cfg.learning_rate == 5e-5
+    assert cfg.name == "grpo_binaria_base_lr5e-5"
 
 
 def test_paper_hyperparameters_are_the_defaults():

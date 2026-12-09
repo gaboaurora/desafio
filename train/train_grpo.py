@@ -9,9 +9,13 @@ Se ejecuta desde la raíz del repo (no es un notebook):
     python -m train.train_grpo --resume                           # continúa desde el último checkpoint-*
     python -m train.train_grpo --dry-run                          # solo resuelve y muestra la configuración
     python -m train.train_grpo --smoke --init-from base           # 4 tareas, G=2, 1 paso (carpeta *_smoke)
+    LEARNING_RATE=5e-5 python -m train.train_grpo               # ablación: carpeta ..._lr5e-5
 
 En el servidor se lanza con `bash run_grpo.sh` (ver ese script). Las 6 corridas (3 recompensas x 2
-puntos de partida) son la misma implementación, elegida por dos variables (o flags):
+puntos de partida) son la misma implementación, elegida por dos variables (o flags). Una tercera,
+LEARNING_RATE, separa la ablación de learning rate: el valor del paper (3e-7) no cambia el nombre;
+cualquier otro (p. ej. 5e-5) se guarda en checkpoints/grpo_<rv>_<init>_lr<valor> y se evalúa en
+outputs/grpo_<rv>_<init>_lr<valor>_<split>.
 
     REWARD_VERSION  --reward-version  {binaria, relajada, estricta}
     INIT_FROM       --init-from       {base, sft}
@@ -109,6 +113,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import os
 import random
 import signal
@@ -272,8 +277,24 @@ def resolve_reward_plan(version: str, functions: Optional[Dict[str, Callable]] =
     )
 
 
-def run_name(reward_version: str, init_from: str) -> str:
-    return f"grpo_{reward_version}_{init_from}"
+def format_lr(learning_rate: float) -> str:
+    """Notación compacta para carpetas: 5e-5, 3e-7 (sin ceros a la izquierda en el exponente)."""
+    mantissa, exponent = f"{learning_rate:.0e}".split("e")
+    return f"{int(mantissa)}e{int(exponent)}"
+
+
+def lr_suffix(learning_rate: Optional[float]) -> str:
+    """Sufijo de carpeta. Vacío para el learning rate del paper, para no mover las corridas ya hechas."""
+    if learning_rate is None:
+        return ""
+    paper = float(PAPER_HPARAMS["learning_rate"]["value"])
+    if math.isclose(learning_rate, paper, rel_tol=0.0, abs_tol=paper * 1e-6):
+        return ""
+    return "_lr" + format_lr(learning_rate)
+
+
+def run_name(reward_version: str, init_from: str, learning_rate: Optional[float] = None) -> str:
+    return f"grpo_{reward_version}_{init_from}{lr_suffix(learning_rate)}"
 
 
 def resolve_init(init_from: str, sft_adapter: str) -> Tuple[str, Optional[Path]]:
@@ -328,7 +349,7 @@ class RunConfig:
 
     @property
     def name(self) -> str:
-        return run_name(self.reward_version, self.init_from)
+        return run_name(self.reward_version, self.init_from, self.learning_rate)
 
     @property
     def gradient_accumulation_steps(self) -> int:
@@ -360,6 +381,13 @@ def _env(name: str, default: Optional[str] = None) -> Optional[str]:
     return value if value not in (None, "") else default
 
 
+def _default_learning_rate() -> float:
+    raw = _env("LEARNING_RATE")
+    if raw is None:
+        return float(PAPER_HPARAMS["learning_rate"]["value"])
+    return float(raw)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python -m train.train_grpo",
@@ -375,7 +403,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="env SFT_ADAPTER; carpeta del adaptador SFT o su padre (toma el final_* más reciente)")
     g.add_argument("--base-model", default=_env("BASE_MODEL", BASE_MODEL_DEFAULT))
     g.add_argument("--output-dir", default=None,
-                   help="default checkpoints/grpo_<REWARD_VERSION>_<INIT_FROM> (con --smoke, sufijo _smoke)")
+                   help="default checkpoints/grpo_<REWARD_VERSION>_<INIT_FROM>[_lr<LR>] (con --smoke, sufijo _smoke)")
     g.add_argument("--resume", action="store_true", default=_env("RESUME", "0") not in ("0", "false", "False"),
                    help="reanuda desde el último checkpoint-* de --output-dir (env RESUME=1)")
     g.add_argument("--dry-run", action="store_true", help="resuelve y muestra la configuración; no carga el modelo")
@@ -385,8 +413,8 @@ def build_parser() -> argparse.ArgumentParser:
     h = p.add_argument_group("hiperparámetros del paper (ver docstring del módulo)")
     h.add_argument("--num-generations", type=int, default=None, help=f"G (default {DEFAULTS['num_generations']}, §3.1)")
     h.add_argument("--beta", type=float, default=PAPER_HPARAMS["beta"]["value"], help="coeficiente KL (Eq. 1)")
-    h.add_argument("--learning-rate", "--lr", type=float, default=PAPER_HPARAMS["learning_rate"]["value"],
-                   help="learning rate (3e-7, §3.1)")
+    h.add_argument("--learning-rate", "--lr", type=float, default=_default_learning_rate(),
+                   help="learning rate (3e-7, §3.1, o env LEARNING_RATE). Otro valor usa carpeta _lr<valor>")
     h.add_argument("--temperature", type=float, default=PAPER_HPARAMS["temperature"]["value"], help="(0.8, §3.1/§B.3)")
     h.add_argument("--top-p", type=float, default=PAPER_HPARAMS["top_p"]["value"])
     h.add_argument("--max-completion-length", type=int, default=None,
@@ -429,7 +457,10 @@ def config_from_args(args: argparse.Namespace) -> RunConfig:
         return value if value is not None else preset[name]
 
     resolved_mode, adapter_path = resolve_init(args.init_from, args.sft_adapter)
-    default_dir = f"checkpoints/{run_name(args.reward_version, args.init_from)}" + ("_smoke" if args.smoke else "")
+    default_dir = (
+        f"checkpoints/{run_name(args.reward_version, args.init_from, args.learning_rate)}"
+        + ("_smoke" if args.smoke else "")
+    )
     save_steps = pick("save_steps")
     eval_steps = args.eval_steps if args.eval_steps is not None else (
         preset["eval_steps"] if preset["eval_steps"] is not None else save_steps

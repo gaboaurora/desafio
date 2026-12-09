@@ -22,14 +22,19 @@
 #   bash run_grpo.sh                                              # binaria, init SFT (defaults)
 #   REWARD_VERSION=relajada INIT_FROM=sft  bash run_grpo.sh
 #   REWARD_VERSION=estricta INIT_FROM=base bash run_grpo.sh
+#   LEARNING_RATE=5e-5 REWARD_VERSION=binaria INIT_FROM=sft bash run_grpo.sh
 #
 # Variables (cada una tiene su flag equivalente en train.train_grpo; los flags van al final y ganan):
 #   REWARD_VERSION  binaria | relajada | estricta        (default binaria)
 #   INIT_FROM       base | sft                            (default sft)
+#   LEARNING_RATE   ablación de learning rate. 5e-5 guarda en
+#                   checkpoints/grpo_<REWARD_VERSION>_<INIT_FROM>_lr5e-5
+#                   El default del paper (3e-7) no cambia la carpeta.
 #   SFT_ADAPTER     adaptador SFT para INIT_FROM=sft      (default checkpoints/sft_lora, toma el final_* más reciente)
 #   BASE_MODEL      default Qwen/Qwen2.5-Coder-1.5B-Instruct
 #   TIME_LIMIT      tiempo del job al enviarlo con sbatch (default 24:00:00), p. ej. TIME_LIMIT=48:00:00
-#   RESUME=1        continúa desde el último checkpoint-* de checkpoints/grpo_<REWARD_VERSION>_<INIT_FROM>
+#   RESUME=1        continúa desde el último checkpoint-* de la carpeta de esta corrida
+#                   (checkpoints/grpo_<REWARD_VERSION>_<INIT_FROM> o ..._lr<LEARNING_RATE>)
 #   AUTO_RESUBMIT=1 si el job se corta por tiempo (SIGTERM), reenvía solo el job con RESUME=1
 #   CUDA_MODULE     módulo de CUDA a cargar si el nodo lo necesita
 #
@@ -75,6 +80,7 @@ _cuda_from_slurm="${CUDA_VISIBLE_DEVICES-__unset__}"
 # Lo que se pasó por línea de comandos (p. ej. REWARD_VERSION=...) gana sobre el .env.
 _cli_reward="${REWARD_VERSION-__unset__}"
 _cli_init="${INIT_FROM-__unset__}"
+_cli_lr="${LEARNING_RATE-__unset__}"
 if [[ -f .env ]]; then
   set -a
   # shellcheck disable=SC1091
@@ -88,6 +94,7 @@ elif [[ -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
 fi
 [[ "${_cli_reward}" != "__unset__" ]] && export REWARD_VERSION="${_cli_reward}"
 [[ "${_cli_init}" != "__unset__" ]] && export INIT_FROM="${_cli_init}"
+[[ "${_cli_lr}" != "__unset__" ]] && export LEARNING_RATE="${_cli_lr}"
 
 if [[ -x .venv/bin/python ]]; then
   PY=.venv/bin/python
@@ -114,12 +121,15 @@ case "${INIT_FROM}" in
 esac
 
 RUN_NAME="grpo_${REWARD_VERSION}_${INIT_FROM}"
+if [[ -n "${LEARNING_RATE:-}" ]]; then
+  RUN_NAME="$("${PY}" -c "import os; from train.train_grpo import run_name; print(run_name(os.environ['REWARD_VERSION'], os.environ['INIT_FROM'], float(os.environ['LEARNING_RATE'])))")"
+fi
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 
 echo "Job ${SLURM_JOB_ID} · nodo $(hostname) · ${SLURM_NODELIST:-} · $(date -Is)"
-echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES} · ${RUN_NAME} · REWARD_VERSION=${REWARD_VERSION} · INIT_FROM=${INIT_FROM} · RESUME=${RESUME}"
+echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES} · ${RUN_NAME} · REWARD_VERSION=${REWARD_VERSION} · INIT_FROM=${INIT_FROM} · LEARNING_RATE=${LEARNING_RATE:-3e-7} · RESUME=${RESUME}"
 
 if ! command -v nvidia-smi >/dev/null 2>&1; then
   echo "nvidia-smi no está en el nodo. Vuelve a enviar con CUDA_MODULE=<módulo cuda>." >&2
@@ -153,8 +163,11 @@ TRAIN_ARGS=()
 if [[ "${RESUME}" != "0" && "${RESUME}" != "false" && "${RESUME}" != "False" ]]; then
   TRAIN_ARGS+=(--resume)
 fi
+if [[ -n "${LEARNING_RATE:-}" ]]; then
+  TRAIN_ARGS+=(--learning-rate "${LEARNING_RATE}")
+fi
 
-echo "Entrenamiento GRPO · ${RUN_NAME} · base ${BASE_MODEL} · salida checkpoints/${RUN_NAME}"
+echo "Entrenamiento GRPO · ${RUN_NAME} · base ${BASE_MODEL} · lr ${LEARNING_RATE:-3e-7} · salida checkpoints/${RUN_NAME}"
 
 # Python corre en segundo plano para poder reenviarle el SIGTERM que SLURM manda 120 s antes del
 # límite de tiempo (--signal=B:TERM@120): train_grpo guarda un checkpoint y sale con código 3.
@@ -181,8 +194,10 @@ set -e
 trap - TERM INT
 
 if [[ "${STATUS}" -eq 3 ]]; then
+  _lr_env=""
+  [[ -n "${LEARNING_RATE:-}" ]] && _lr_env="LEARNING_RATE=${LEARNING_RATE} "
   echo "[run_grpo] El entrenamiento se interrumpió (checkpoint guardado). Para continuar:" >&2
-  echo "  RESUME=1 REWARD_VERSION=${REWARD_VERSION} INIT_FROM=${INIT_FROM} bash run_grpo.sh" >&2
+  echo "  RESUME=1 ${_lr_env}REWARD_VERSION=${REWARD_VERSION} INIT_FROM=${INIT_FROM} bash run_grpo.sh" >&2
   if [[ "${AUTO_RESUBMIT:-0}" == "1" ]]; then
     echo "[run_grpo] AUTO_RESUBMIT=1: reenviando el job con RESUME=1..." >&2
     sbatch --chdir="${SLURM_SUBMIT_DIR}" --time="${TIME_LIMIT:-24:00:00}" --export=ALL,RESUME=1 "${SLURM_SUBMIT_DIR}/run_grpo.sh" "$@" || true
