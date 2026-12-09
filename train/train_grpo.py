@@ -69,11 +69,12 @@ Siempre se calculan y se registran las tres por muestra (`rewards/reward_<nombre
 `rollouts.jsonl` por muestra); `reward_weights` decide cuál entra a la ventaja. No se suman ni promedian.
 
     REWARD_VERSION   métrica de la corrida (log, run_metadata, elección de checkpoint)   escalar de la ventaja
-    binaria          reward (binaria)                                                    reward_relajada
+    binaria          reward (binaria)                                                    reward (binaria)
     relajada         reward_relajada                                                     reward_relajada
     estricta         reward_estricta                                                     reward_estricta
 
-En `binaria` la binaria no entra a la ventaja; sí entra reward_relajada, y reward_estricta queda solo en el log.
+Cada versión optimiza su propia recompensa: el mismo escalar entra a la ventaja (Eq. 1) y elige el
+checkpoint. Las otras dos se calculan y quedan en el log, con peso 0.
 
 Puntos de partida (`INIT_FROM`)
 -------------------------------
@@ -248,7 +249,7 @@ class RewardPlan:
 
 # versión -> (escalar de la ventaja, métrica de la corrida)
 _VERSION_SPEC: Dict[str, Tuple[str, str]] = {
-    "binaria": ("relajada", "binaria"),
+    "binaria": ("binaria", "binaria"),
     "relajada": ("relajada", "relajada"),
     "estricta": ("estricta", "estricta"),
 }

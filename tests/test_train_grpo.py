@@ -64,7 +64,7 @@ def _make_sft_tree(root):
 
 @pytest.mark.parametrize(
     "version, advantage, metric",
-    [("binaria", "relajada", "binaria"), ("relajada", "relajada", "relajada"), ("estricta", "estricta", "estricta")],
+    [("binaria", "binaria", "binaria"), ("relajada", "relajada", "relajada"), ("estricta", "estricta", "estricta")],
 )
 def test_reward_plan_reads_the_right_function_from_reward_functions(version, advantage, metric):
     plan = tg.resolve_reward_plan(version)
@@ -76,9 +76,11 @@ def test_reward_plan_reads_the_right_function_from_reward_functions(version, adv
     assert plan.eval_metric_log_key == f"eval_rewards/reward_{metric}/mean"
 
 
-def test_binary_reward_never_enters_the_advantage():
+def test_only_the_named_reward_enters_the_advantage():
     for version in ("binaria", "relajada", "estricta"):
-        assert tg.resolve_reward_plan(version).weights["binaria"] == 0.0
+        weights = tg.resolve_reward_plan(version).weights
+        assert weights[version] == 1.0
+        assert all(value == 0.0 for name, value in weights.items() if name != version)
 
 
 def test_reward_plan_uses_whatever_reward_functions_contains():
@@ -283,5 +285,5 @@ def test_run_metadata_has_required_fields(tmp_path):
     assert meta["run_metric"]["name"] == "reward_binaria"
     assert meta["run_metric"]["best_eval"] == {"value": 0.3, "step": 2}
     assert meta["run_metric"]["final_train"] == 0.3
-    assert meta["advantage_scalar"] == "reward_relajada" and meta["binary_reward_in_advantage"] is False
+    assert meta["advantage_scalar"] == "reward_binaria" and meta["binary_reward_in_advantage"] is True
     json.dumps(meta)  # serializable
